@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Interactive Form Validation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .form-container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 42px 12px 12px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 38px;
+      cursor: pointer;
+      font-size: 16px;
+      color: #6b7280;
+      user-select: none;
+    }
+
+    .toggle-password:hover {
+      color: #4f46e5;
+    }
+
+    .error {
+      font-size: 12px;
+      color: #dc2626;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .success {
+      text-align: center;
+      color: #16a34a;
+      font-weight: 600;
+      margin-top: 15px;
+      display: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #4338ca;
+    }
+
+    .input-error {
+      border-color: #dc2626;
+    }
+
+    .input-success {
+      border-color: #16a34a;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    <h2>Create Account</h2>
+
+    <form id="registrationForm" novalidate>
+
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="Enter your name">
+        <div class="error">Name is required</div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="example@email.com">
+        <div class="error">Enter a valid email address</div>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" placeholder="000000000000">
+        <div class="error">Enter a valid phone number</div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Minimum 8 characters">
+        <span class="toggle-password" id="togglePassword">👁️</span>
+        <div class="error">
+          Password must be at least 8 characters, include uppercase, lowercase, and a number
+        </div>
+      </div>
+
+      <button type="submit">Submit</button>
+      <div class="success">🎉 Form submitted successfully!</div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("registrationForm");
+    const successMessage = document.querySelector(".success");
+    const togglePassword = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("password");
+
+    const validators = {
+      name: value => value.trim() !== "",
+      email: value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+      phone: value => /^[0-9]{10,15}$/.test(value),
+      password: value =>
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(value)
+    };
+
+    function validateInput(input) {
+      const value = input.value;
+      const isValid = validators[input.id](value);
+      const error = input.parentElement.querySelector(".error");
+
+      if (!isValid) {
+        error.style.display = "block";
+        input.classList.add("input-error");
+        input.classList.remove("input-success");
+      } else {
+        error.style.display = "none";
+        input.classList.remove("input-error");
+        input.classList.add("input-success");
+      }
+
+      return isValid;
+    }
+
+    document.querySelectorAll("input").forEach(input => {
+      input.addEventListener("input", () => validateInput(input));
+      input.addEventListener("blur", () => validateInput(input));
+      input.addEventListener("focus", () => input.classList.remove("input-error"));
+    });
+
+    togglePassword.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePassword.textContent = isHidden ? "🙈" : "👁️";
+    });
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      successMessage.style.display = "none";
+
+      let isFormValid = true;
+
+      Object.keys(validators).forEach(id => {
+        const input = document.getElementById(id);
+        if (!validateInput(input)) isFormValid = false;
+      });
+
+      if (isFormValid) {
+        // ✅ Console logs
+        console.log("Form Submitted Successfully");
+        console.log("Name:", document.getElementById("name").value);
+        console.log("Email:", document.getElementById("email").value);
+        console.log("Phone:", document.getElementById("phone").value);
+        console.log("Password:", document.getElementById("password").value);
+
+        successMessage.style.display = "block";
+        form.reset();
+        togglePassword.textContent = "👁️";
+
+        document.querySelectorAll("input").forEach(input => {
+          input.classList.remove("input-success");
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>
